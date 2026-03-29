@@ -4,6 +4,7 @@ import pathlib
 import sys
 import time
 import hashlib
+import shutil
 
 ROOT = pathlib.Path(__file__).parent
 PRD_FILE = ROOT / "prd.json"
@@ -11,7 +12,6 @@ LEARNINGS_FILE = ROOT / "learnings.md"
 
 MAX_ITERATIONS = 5
 
-CODEX_COMMAND = ["codex.cmd", "exec"]  # adjust if needed
 TEST_COMMAND = [sys.executable, "verify.py"]
 MISSING = object()
 
@@ -69,11 +69,25 @@ def validate_append_only(before_hash, before_text, before_exists):
 
 # ---------------- Codex + tests ---------------- #
 
-def run_codex(prompt):
+def resolve_codex_command():
+    # Prefer native command per platform and fall back to the other variant.
     if sys.platform.startswith("win"):
-        cmd = ["cmd.exe", "/c"] + CODEX_COMMAND
+        candidates = ["codex.cmd", "codex"]
     else:
-        cmd = CODEX_COMMAND
+        candidates = ["codex", "codex.cmd"]
+
+    for candidate in candidates:
+        if shutil.which(candidate):
+            return [candidate, "exec"]
+
+    raise FileNotFoundError(
+        "Codex CLI not found in PATH. Install Codex and ensure 'codex' is available."
+    )
+
+def run_codex(prompt):
+    cmd = resolve_codex_command()
+    if sys.platform.startswith("win") and cmd[0].endswith(".cmd"):
+        cmd = ["cmd.exe", "/c"] + cmd
     proc = subprocess.Popen(
         cmd,
         cwd=ROOT,
