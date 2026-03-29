@@ -108,7 +108,34 @@ def run_tests():
 # ---------------- Ralph logic ---------------- #
 
 def load_prd():
-    return json.loads(PRD_FILE.read_text())
+    if not PRD_FILE.exists():
+        print("❌ Missing prd.json at repository root.")
+        print("Create prd.json with project, branchName, and userStories.")
+        sys.exit(1)
+
+    raw = PRD_FILE.read_text()
+    if not raw.strip():
+        print("❌ prd.json is empty.")
+        print("Add a valid JSON object with project, branchName, and userStories.")
+        sys.exit(1)
+
+    try:
+        prd = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        print(f"❌ Invalid prd.json: {exc}")
+        sys.exit(1)
+
+    required = ("project", "branchName", "userStories")
+    missing = [key for key in required if key not in prd]
+    if missing:
+        print(f"❌ prd.json missing required keys: {', '.join(missing)}")
+        sys.exit(1)
+
+    if not isinstance(prd["userStories"], list):
+        print("❌ prd.json field 'userStories' must be a list.")
+        sys.exit(1)
+
+    return prd
 
 def build_prompt(prd, learnings):
     prd_text = json.dumps(prd, indent=2, ensure_ascii=True)
