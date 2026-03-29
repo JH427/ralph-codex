@@ -1,0 +1,71 @@
+{
+  "project": "ralph-codex",
+  "branchName": "ralph/prd-v1-hardening",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Hardening do carregamento do PRD",
+      "description": "Garantir que o controlador falhe de forma previsível quando o PRD estiver ausente, vazio ou inválido.",
+      "acceptanceCriteria": [
+        "Missing, empty, or invalid prd.json is rejected with a clear error message.",
+        "The PRD loader validates that project, branchName, and userStories exist.",
+        "userStories must be a list before execution can continue."
+      ],
+      "priority": 1,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-002",
+      "title": "Resolver o comando do Codex de forma cross-platform",
+      "description": "Eliminar dependência de comando fixo por plataforma e permitir execução consistente em Linux, WSL e Windows.",
+      "acceptanceCriteria": [
+        "The controller resolves the Codex executable dynamically from PATH.",
+        "The implementation works with codex on Linux/WSL and codex.cmd on Windows.",
+        "If Codex is not installed, the error message explains what the user must fix."
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-003",
+      "title": "Mensagens de erro operacionais melhores",
+      "description": "Trocar falhas opacas por mensagens acionáveis para os erros mais comuns de startup e execução.",
+      "acceptanceCriteria": [
+        "Dirty repository, missing PRD, empty PRD, and invalid PRD each produce actionable messages.",
+        "Expected failures exit non-zero without exposing a raw traceback to the user.",
+        "The failure path preserves the safety rules around rollback and clean working trees."
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-004",
+      "title": "Cobertura mínima de testes",
+      "description": "Criar uma base de testes pequena, mas útil, para proteger os comportamentos centrais do controlador.",
+      "acceptanceCriteria": [
+        "pytest runs successfully through verify.py.",
+        "Tests cover PRD validation and at least one happy path or command-resolution path.",
+        "The verify command remains the canonical acceptance gate for the repo."
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-005",
+      "title": "README com quickstart e OAuth da OpenAI",
+      "description": "Documentar o setup mínimo para Linux/WSL e o fluxo de login do Codex com a conta OpenAI/ChatGPT.",
+      "acceptanceCriteria": [
+        "README explains how to install pytest and run verify.py locally.",
+        "README documents codex login and codex login --device-auth for the OpenAI account flow.",
+        "README includes a Linux/WSL quickstart that matches the current repository behavior."
+      ],
+      "priority": 5,
+      "passes": false,
+      "notes": ""
+    }
+  ]
+}
